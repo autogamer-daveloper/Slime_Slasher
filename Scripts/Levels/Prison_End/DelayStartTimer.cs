@@ -45,7 +45,7 @@ public class DelayStartTimer : MonoBehaviour
         }
     }
 
-    internal void CalculateNewTimer(float skipped)
+    public void CalculateNewTimer(float skipped)
     {
         float newTimer = delay - skipped;
 
