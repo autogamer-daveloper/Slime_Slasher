@@ -34,6 +34,8 @@ public class MenuLevelLoading : MonoBehaviour
     [SerializeField] private AudioSource src;
     [SerializeField] private AudioClip buttonSFX;
     [SerializeField] private AudioSource music;
+    [Header("__ Locations __")]
+    [SerializeField] private MenuLocationIndex[] locations;
 
     private int _tutorialIndexScene = 14;
     private int _zeroCampaignIndexScene = 17;
@@ -58,6 +60,8 @@ public class MenuLevelLoading : MonoBehaviour
         _saveIndex = KeyManager.Get_Bool_Key("gameEpisode");
         if (_saveIndex == 0) { continueGame.interactable = false; }
         else { continueGame.interactable = true; }
+
+        SetLocation(_saveIndex);
 
         isEasyMode.onValueChanged.AddListener(delegate { OnToggleChanged(isEasyMode); });
 
@@ -161,4 +165,37 @@ public class MenuLevelLoading : MonoBehaviour
     private void OnToggleChanged(Toggle change) { _startWithEasyMode = change.isOn; PlayButtonSFX(); }
     
     private void PlayButtonSFX() { src.PlayOneShot(buttonSFX); }
+
+    private void SetLocation(int chapterIndex)
+    {
+        for (int i = 0; i < locations.Length; i++)
+        {
+            bool isAvailable = chapterIndex >= locations[i].firstAvailableChapterIndex &&
+                            chapterIndex <= locations[i].lastAvailableChapterIndex;
+
+            locations[i].locationObject.SetActive(isAvailable);
+
+            if (isAvailable)
+            {
+                Debug.Log($"[LevelLoading.cs]: Location {i} activated for chapter {chapterIndex}.");
+                return;
+            }
+        }
+
+        // Fallback
+        locations[0].locationObject.SetActive(true);
+        Debug.LogWarning("[LevelLoading.cs]: Chapter's location not found, activated default location.");
+    }
+}
+
+
+[System.Serializable]
+internal class MenuLocationIndex
+{
+    [Tooltip("Parent object for whole location.")]
+    public GameObject locationObject;
+    [Tooltip("First available chapter index for this location. For example: 1rd chapter for plot is the first index for forest location.")]
+    public int firstAvailableChapterIndex;
+    [Tooltip("Last available chapter index for this location. For example: 2rd chapter for plot is the last index for forest location.")]
+    public int lastAvailableChapterIndex;
 }

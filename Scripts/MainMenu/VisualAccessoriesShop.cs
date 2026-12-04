@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.UI;
 using TMPro;
 
@@ -50,6 +51,9 @@ public class VisualAccessoriesShop : MonoBehaviour
     [SerializeField] private Sprite inactiveSlot;
     [Tooltip("Active ramk sprite.")]
     [SerializeField] private Sprite activeSlot;
+    [Space(5)]
+    [Tooltip("Do something when accessory was changed.")]
+    [SerializeField] private UnityEvent accessoryChanged;
 
     private int _astraslimes = 0;
 
@@ -131,6 +135,7 @@ public class VisualAccessoriesShop : MonoBehaviour
         int isBought = KeyManager.Get_Bool_Key(products[id].boughtKey);
         if (isBought != 0) { KeyManager.SetInt_VisualAccessoryID(products[id].visualId); }
         Initialize(); UpdateUI();
+        accessoryChanged.Invoke();
     }
 
     private void DeleteVisualAccessories()
